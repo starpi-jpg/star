@@ -1,0 +1,218 @@
+"""
+Commercial Space Design Full-Process AI Agent
+商业空间设计全流程 AI Agent
+
+功能模块：
+1. 客户需求解析
+2. 品牌定位提炼
+3. 空间概念生成
+4. 平面布局建议
+5. Midjourney提示词生成
+6. 材料/软装建议
+7. 提案文案输出
+8. 多Agent协同调度
+
+依赖：
+pip install openai anthropic pydantic
+"""
+
+from dataclasses import dataclass, asdict
+from typing import Dict, List
+import json
+
+# =========================
+# 数据结构
+# =========================
+
+@dataclass
+class ProjectInput:
+    project_name: str
+    business_type: str
+    target_users: str
+    style_preference: str
+    area_size: str
+    budget_range: str
+    city_location: str
+    functional_requirements: List[str]
+
+
+@dataclass
+class DesignOutput:
+    customer_insights: str
+    brand_strategy: str
+    spatial_concept: str
+    layout_strategy: str
+    visual_prompt: str
+    material_strategy: str
+    proposal_summary: str
+
+
+# =========================
+# Agent基础类
+# =========================
+
+class BaseAgent:
+    def __init__(self, name: str):
+        self.name = name
+
+    def process(self, project: ProjectInput) -> str:
+        raise NotImplementedError
+
+
+# =========================
+# 各模块Agent
+# =========================
+
+class RequirementAnalysisAgent(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+项目《{project.project_name}》属于{project.business_type}领域，目标用户为{project.target_users}。
+项目地点位于{project.city_location}，面积约{project.area_size}，预算范围{project.budget_range}。
+核心需求包括：{', '.join(project.functional_requirements)}。
+建议重点关注用户体验、商业转化效率、品牌差异化与空间复购率。
+"""
+
+
+class BrandStrategyAgent(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+品牌建议围绕“{project.style_preference}”建立统一叙事体系。
+可构建品牌关键词：文化识别、视觉记忆点、社交传播属性、消费场景升级。
+建议形成完整品牌故事线与商业空间IP。
+"""
+
+
+class SpatialConceptAgent(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+空间概念方向：
+以{project.style_preference}为核心，结合{project.business_type}消费场景，
+打造兼具功能效率、美学表达与品牌传播价值的复合型商业空间。
+建议通过动线规划、情绪节点、核心视觉装置提升整体体验。
+"""
+
+
+class LayoutPlanningAgent(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+平面布局建议：
+- 前厅品牌展示区
+- 核心营业功能区
+- 社交互动区
+- 私密包间/附加消费区
+- 后勤运营区
+通过高效动线提升坪效与用户停留时间。
+"""
+
+
+class VisualPromptAgent(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+Nano Banana视觉生成工作流指令：
+
+任务目标：
+生成{project.business_type}商业空间高质量视觉方案。
+
+项目背景：
+- 项目名称：{project.project_name}
+- 项目地点：{project.city_location}
+- 风格方向：{project.style_preference}
+- 目标用户：{project.target_users}
+
+生成要求：
+1. 强调品牌化空间表达与商业价值
+2. 保持建筑可实施性与真实尺度
+3. 输出高质量空间透视图、入口形象图、核心场景图
+4. 材质需具备真实细节（木、石、金属、灯光）
+5. 空间需具备社交传播属性与视觉记忆点
+6. 风格参考：国际商业空间、现代建筑媒体级表现
+
+输出标准：
+- 超写实
+- 高级审美
+- 强设计概念
+- 商业提案级别
+- 可用于品牌汇报
+
+建议附加方向：
+结合Nano Banana的多轮优化能力，持续迭代入口、主空间、软装氛围及品牌装置。
+"""
+
+
+class MaterialSoftDecorationAgent(BaseAgent):(BaseAgent):(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+材料建议：
+- 主材：微水泥 / 木饰面 / 石材 / 金属
+- 软装：定制灯具 / 品牌艺术装置 / 情绪家具
+- 灯光：重点照明 + 氛围照明双系统
+整体保持品牌统一性与商业高级感。
+"""
+
+
+class ProposalGenerationAgent(BaseAgent):
+    def process(self, project: ProjectInput) -> str:
+        return f"""
+《{project.project_name}》通过AI驱动设计工作流，实现从品牌定位、空间概念、视觉生成到提案输出的全流程加速。
+项目将{project.style_preference}与商业逻辑结合，提升品牌辨识度、客户体验与商业价值。
+最终目标是打造兼具传播力、消费力与长期运营能力的商业空间模型。
+"""
+
+
+# =========================
+# 主控系统 Orchestrator
+# =========================
+
+class CommercialDesignAIAgentSystem:
+    def __init__(self):
+        self.requirement_agent = RequirementAnalysisAgent("需求解析Agent")
+        self.brand_agent = BrandStrategyAgent("品牌策略Agent")
+        self.concept_agent = SpatialConceptAgent("空间概念Agent")
+        self.layout_agent = LayoutPlanningAgent("平面规划Agent")
+        self.visual_agent = VisualPromptAgent("视觉生成Agent")
+        self.material_agent = MaterialSoftDecorationAgent("材料软装Agent")
+        self.proposal_agent = ProposalGenerationAgent("提案输出Agent")
+
+    def run(self, project: ProjectInput) -> DesignOutput:
+        return DesignOutput(
+            customer_insights=self.requirement_agent.process(project),
+            brand_strategy=self.brand_agent.process(project),
+            spatial_concept=self.concept_agent.process(project),
+            layout_strategy=self.layout_agent.process(project),
+            visual_prompt=self.visual_agent.process(project),
+            material_strategy=self.material_agent.process(project),
+            proposal_summary=self.proposal_agent.process(project),
+        )
+
+
+# =========================
+# 示例运行
+# =========================
+
+if __name__ == "__main__":
+    sample_project = ProjectInput(
+        project_name="东方稻田文化餐厅",
+        business_type="restaurant",
+        target_users="年轻消费群体、家庭客群、文化体验消费者",
+        style_preference="东方自然美学 + 稻田文化",
+        area_size="1200㎡",
+        budget_range="300万-500万",
+        city_location="中国重庆",
+        functional_requirements=[
+            "品牌展示",
+            "高坪效用餐区",
+            "文化打卡区",
+            "包间",
+            "景观互动"
+        ]
+    )
+
+    system = CommercialDesignAIAgentSystem()
+    result = system.run(sample_project)
+
+    print("=" * 50)
+    print("商业空间设计全流程 AI Agent 输出结果")
+    print("=" * 50)
+
+    for key, value in asdict(result).items():
+        print(f"\n### {key}\n{value}")
